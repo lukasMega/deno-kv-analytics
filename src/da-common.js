@@ -9,6 +9,13 @@ var esc = (value) => String(value).replace(/[<>&]/g, (char) => ({
 })[char] ?? char);
 var iso = (date) => date.toISOString().slice(0, 10);
 var todayIso = () => iso(/* @__PURE__ */ new Date());
+function hashSite(hash) {
+  try {
+    return decodeURIComponent(hash.replace(/^#/, "")).trim();
+  } catch {
+    return "";
+  }
+}
 function inputs() {
   const token = $("token");
   const site = $("site");
@@ -66,7 +73,9 @@ function bindTokenAndSite(onSiteChange) {
   const [token, site] = controls;
   const savedToken = localStorage.getItem(TOKEN_KEY);
   if (savedToken !== null) token.value = savedToken;
-  site.value = localStorage.getItem(SITE_KEY) ?? "";
+  const fromHash = hashSite(location.hash);
+  if (fromHash) localStorage.setItem(SITE_KEY, fromHash);
+  site.value = fromHash || (localStorage.getItem(SITE_KEY) ?? "");
   token.oninput = () => localStorage.setItem(TOKEN_KEY, token.value);
   site.oninput = () => localStorage.setItem(SITE_KEY, site.value.trim());
   if (onSiteChange) site.onchange = onSiteChange;
@@ -77,6 +86,7 @@ export {
   TOKEN_KEY,
   bindTokenAndSite,
   esc,
+  hashSite,
   iso,
   loadSites,
   statsFetch,

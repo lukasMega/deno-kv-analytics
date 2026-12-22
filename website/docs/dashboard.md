@@ -53,7 +53,10 @@ flat `src/dashboard.js` stays deployable. Help remains plain JavaScript.
   does not exist — the two are indistinguishable on purpose.
 - **`GET /dashboard`** — the analytics UI. **`GET /help`** — guided setup. Both
   are served ungated: they hold no secret, the token is typed into the page, and
-  a new operator has to reach `/help` _before_ they have a working token. Their
+  a new operator has to reach `/help` _before_ they have a working token. A
+  site id after `#` (`/dashboard#my-site`) preselects that site and is saved
+  like a typed one; the dashboard keeps the hash in sync with the picker, so
+  the URL is shareable. The fragment never reaches the server. Their
   assets (`/dashboard.css`, `/dashboard.js`, `/da-common.js`, `/help.js`) and
   the vendored uPlot (`/vendor/uPlot.iife.min.js`, `/vendor/uPlot.min.css`) are
   served the same way. `GET /` — `ok`.

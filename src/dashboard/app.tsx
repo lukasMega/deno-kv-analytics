@@ -4,6 +4,7 @@ import { csv } from "./csv.ts";
 import { formatRange, LAUNCH, periodRange } from "./dates.ts";
 import { usePersistedState } from "./hooks/use-persisted-state.ts";
 import { useStats } from "./hooks/use-stats.ts";
+import { hashSite } from "../ui/da-common.ts";
 import { BreakdownGrid } from "./components/breakdown-grid.tsx";
 import { Heatmap } from "./components/heatmap.tsx";
 import { KpiGrid } from "./components/kpi-grid.tsx";
@@ -17,7 +18,25 @@ export function App() {
   const [tab, setTab] = useState("traffic");
   const [surveyRefresh, setSurveyRefresh] = useState(0);
   const [token, setToken] = usePersistedState("da_token", "devtoken");
-  const [site, setSite] = usePersistedState("da_site", "");
+  const [site, setSite] = usePersistedState(
+    "da_site",
+    "",
+    hashSite(location.hash),
+  );
+  // Mirror the site into the URL hash so the dashboard link is shareable.
+  useEffect(() => {
+    const url = location.pathname + location.search +
+      (site ? `#${encodeURIComponent(site)}` : "");
+    history.replaceState(null, "", url);
+  }, [site]);
+  useEffect(() => {
+    const onHash = () => {
+      const next = hashSite(location.hash);
+      if (next) setSite(next);
+    };
+    globalThis.addEventListener("hashchange", onHash);
+    return () => globalThis.removeEventListener("hashchange", onHash);
+  }, []);
   const [showBots, setShowBots] = useState(() =>
     localStorage.getItem("docs-analytics.showBots") === "1"
   );

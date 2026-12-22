@@ -96,6 +96,20 @@ description = "Production build of the docs site into website/build"
 dir = "website"
 run = ["npm ci", "npm run build"]
 
+[tasks.rebuild]
+# The drift checks below diff against the index, so a freshly rebuilt but
+# unstaged bundle fails them. Rebuild first and stage the output so a local run
+# only fails on real problems; CI (ci.yml) still fails on committed drift.
+description = "Rebuild committed bundles and stage them"
+run = [
+  "deno task build-client",
+  "deno task build-ui",
+  "git add src/s.js src/dashboard.js src/da-common.js",
+]
+
 [tasks.beforeCommit]
-description = "Everything CI runs, in CI order"
-depends = ["lint", "check", "test", "check-beacon", "check-ui"]
+description = "Rebuild bundles, then everything CI runs"
+run = [
+  { task = "rebuild" },
+  { tasks = ["lint", "check", "test", "check-beacon", "check-ui"] },
+]

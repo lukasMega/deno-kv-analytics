@@ -11,6 +11,15 @@ export const esc = (value: unknown) =>
 export const iso = (date: Date) => date.toISOString().slice(0, 10);
 export const todayIso = () => iso(new Date());
 
+/** Site id from a URL fragment (`/dashboard#my-site`); "" when absent or malformed. */
+export function hashSite(hash: string): string {
+  try {
+    return decodeURIComponent(hash.replace(/^#/, "")).trim();
+  } catch {
+    return "";
+  }
+}
+
 function inputs(): [HTMLInputElement, HTMLInputElement] | null {
   const token = $<HTMLInputElement>("token");
   const site = $<HTMLInputElement>("site");
@@ -79,7 +88,9 @@ export function bindTokenAndSite(onSiteChange?: () => void): void {
   const [token, site] = controls;
   const savedToken = localStorage.getItem(TOKEN_KEY);
   if (savedToken !== null) token.value = savedToken;
-  site.value = localStorage.getItem(SITE_KEY) ?? "";
+  const fromHash = hashSite(location.hash);
+  if (fromHash) localStorage.setItem(SITE_KEY, fromHash);
+  site.value = fromHash || (localStorage.getItem(SITE_KEY) ?? "");
   token.oninput = () => localStorage.setItem(TOKEN_KEY, token.value);
   site.oninput = () => localStorage.setItem(SITE_KEY, site.value.trim());
   if (onSiteChange) site.onchange = onSiteChange;

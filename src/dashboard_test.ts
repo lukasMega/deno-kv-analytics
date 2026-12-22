@@ -2,6 +2,7 @@ import { assertEquals, assertThrows } from "@std/assert";
 import { parseStats } from "./dashboard/api.ts";
 import { csv, csvCell } from "./dashboard/csv.ts";
 import { addDays, periodRange, priorRange } from "./dashboard/dates.ts";
+import { hashSite } from "./ui/da-common.ts";
 import { delta, heatmapColor, metrics } from "./dashboard/metrics.ts";
 
 Deno.test("dashboard dates keep UTC boundaries", () => {
@@ -69,4 +70,11 @@ Deno.test("dashboard parses latest values separately from counts", () => {
   assertEquals(stats.country, { DE: 10, SK: 1 });
   assertEquals(parseStats({ country: { DE: 10 } }).latest, undefined);
   assertEquals(csv(stats), "dim,value,count\ncountry,DE,10\ncountry,SK,1");
+});
+
+Deno.test("hashSite reads the site id from the URL fragment", () => {
+  assertEquals(hashSite("#my-site"), "my-site");
+  assertEquals(hashSite("#a%20b"), "a b");
+  assertEquals(hashSite(""), "");
+  assertEquals(hashSite("#%E0%A4%A"), "");
 });
